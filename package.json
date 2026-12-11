@@ -1,0 +1,12 @@
+{
+  "name": "catatin",
+  "version": "1.0.0",
+  "description": "Aplikasi pencatat dan perangkum rapat online dengan backend Node.js dan SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

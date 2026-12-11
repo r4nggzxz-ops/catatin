@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F4EBDD">
+  <title>Ruang Kerja | Catatin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workspace.css">
+  <script src="workspace.js" defer></script>
+</head>
+<body class="workspace-body">
+  <a class="skip-link" href="#ruang-kerja-utama">Langsung ke konten utama</a>
+
+  <!-- Workspace Header (on paper with hairline below per DESIGN.md) -->
+  <header class="ws-header">
+    <div class="ws-header-left">
+      <a class="ws-brand" href="/" aria-label="Catatin, kembali ke halaman depan">catatin</a>
+      <span class="label-sm terracotta-text ws-env-badge" id="ai-mode-badge">MEMUAT</span>
+    </div>
+
+    <nav class="ws-nav" id="ws-nav" aria-label="Navigasi ruang kerja" hidden>
+      <button type="button" class="ws-nav-btn is-current" data-view="meetings" aria-current="page">
+        Daftar Rapat
+      </button>
+      <button type="button" class="ws-nav-btn" data-view="bots">
+        Bot Zoom &amp; Meet
+      </button>
+      <button type="button" class="ws-nav-btn" data-view="new">
+        Catat Manual
+      </button>
+      <button type="button" class="ws-nav-btn" data-view="preferences">
+        Preferensi
+      </button>
+    </nav>
+
+    <div class="ws-header-right" id="ws-user-controls" hidden>
+      <span class="body-sm soft-ink ws-user-email" id="ws-user-email"></span>
+      <button type="button" class="btn-secondary-outline ws-mobile-menu-btn" id="ws-menu-toggle" aria-expanded="false" aria-controls="ws-mobile-menu">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 7h14M3 13h14" />
+        </svg>
+        <span>Menu</span>
+      </button>
+      <button type="button" class="btn-secondary-outline ws-logout-btn" id="ws-logout-btn">
+        Keluar
+      </button>
+    </div>
+
+    <div class="menu-panel ws-mobile-menu" id="ws-mobile-menu" hidden>
+      <nav aria-label="Navigasi ruang kerja seluler">
+        <button type="button" class="ws-mobile-link" data-view="meetings">Daftar Rapat</button>
+        <button type="button" class="ws-mobile-link" data-view="bots">Bot Zoom &amp; Meet</button>
+        <button type="button" class="ws-mobile-link" data-view="new">Catat Manual</button>
+        <button type="button" class="ws-mobile-link" data-view="preferences">Preferensi</button>
+        <button type="button" class="ws-mobile-link ws-mobile-logout" id="ws-mobile-logout">Keluar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="ruang-kerja-utama" class="ws-main">
+    <!-- Auth Gate (shown when not signed in) -->
+    <section class="ws-auth-section" id="ws-auth-section" hidden aria-labelledby="ws-auth-title">
+      <div class="card-panel ws-auth-card">
+        <div class="ws-auth-tabs" role="tablist" aria-label="Pilih mode autentikasi">
+          <button
+            type="button"
+            role="tab"
+            class="state-chip is-active"
+            id="auth-tab-login"
+            aria-selected="true"
+            data-auth-mode="login"
+          >
+            Masuk
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="state-chip"
+            id="auth-tab-register"
+            aria-selected="false"
+            data-auth-mode="register"
+          >
+            Daftar Akun Baru
+          </button>
+        </div>
+
+        <p class="label-md terracotta-text" id="ws-auth-kicker">MASUK RUANG KERJA</p>
+        <h1 class="headline-md ws-auth-title" id="ws-auth-title">Buka catatan rapat Anda.</h1>
+        <p class="body-md soft-ink" id="ws-auth-desc">
+          Masukkan email kerja dan kata sandi Anda. Kata sandi disimpan aman menggunakan hash scrypt dengan salt acak.
+        </p>
+
+        <form class="ws-auth-form" id="ws-login-form" novalidate>
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-login-email">ALAMAT EMAIL KERJA</label>
+            <div class="input-row input-row-in-card" id="ws-login-row">
+              <input
+                type="email"
+                id="ws-login-email"
+                name="email"
+                placeholder="nama@perusahaan.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-login-password">KATA SANDI</label>
+            <div class="input-row input-row-in-card" id="ws-password-row">
+              <input
+                type="password"
+                id="ws-login-password"
+                name="password"
+                placeholder="Minimal 8 karakter"
+                autocomplete="current-password"
+                minlength="8"
+                required
+              >
+              <button
+                type="button"
+                class="pw-toggle"
+                data-toggle-pw="ws-login-password"
+                aria-pressed="false"
+              >
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary ws-auth-submit" id="ws-auth-submit">
+            Masuk ke ruang kerja
+          </button>
+          <p class="inline-form-status body-sm" id="ws-login-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <a class="link-arrow" href="/">
+          <span>Kembali ke halaman depan</span>
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- View 1: Daftar Rapat & Detail -->
+    <section class="ws-view" id="view-meetings" hidden aria-labelledby="ws-meetings-heading">
+      <div class="ws-page-head">
+        <div>
+          <p class="label-md terracotta-text">RUANG KERJA CATATIN</p>
+          <h1 class="headline-md" id="ws-meetings-heading">Daftar rapat tersimpan.</h1>
+        </div>
+        <button type="button" class="btn btn-primary" data-view="new">
+          Catat rapat baru
+        </button>
+      </div>
+
+      <div class="ws-meetings-grid">
+        <!-- Sidebar list of meetings -->
+        <aside class="ws-list-col" aria-label="Daftar rapat">
+          <div class="ws-search-block">
+            <label class="label-sm soft-ink" for="ws-meeting-search">CARI RAPAT</label>
+            <div class="input-row input-row-in-card ws-search-row">
+              <input
+                type="search"
+                id="ws-meeting-search"
+                placeholder="Cari judul atau platform"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <div id="ws-meetings-list" class="ws-meeting-items" role="list"></div>
+        </aside>
+
+        <!-- Detail panel -->
+        <div class="ws-detail-col">
+          <!-- Loading state -->
+          <div class="card-panel state-message" id="ws-state-loading" hidden aria-live="polite">
+            <p class="label-md terracotta-text">MEMUAT DATA</p>
+            <h2 class="headline-sm">Mengambil daftar rapat dari database.</h2>
+            <p class="body-md soft-ink">Mohon tunggu sebentar selagi ruang kerja Anda dimuat.</p>
+            <div class="loading-bars" aria-hidden="true">
+              <span class="loading-bar loading-bar-long"></span>
+              <span class="loading-bar loading-bar-mid"></span>
+              <span class="loading-bar loading-bar-short"></span>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div class="card-panel state-message" id="ws-state-empty" hidden>
+            <p class="label-md soft-ink">RUANG KERJA KOSONG</p>
+            <h2 class="headline-sm">Belum ada rapat yang tersimpan di ruang kerja Anda.</h2>
+            <p class="body-md soft-ink">
+              Mulai catat rapat baru dengan merekam percakapan langsung atau menempel transkrip rapat, atau buat satu rapat contoh untuk mencoba alur kerjanya.
+            </p>
+            <div class="ws-empty-actions">
+              <button type="button" class="btn btn-primary" data-view="new">
+                Catat rapat pertama
+              </button>
+              <button type="button" class="btn-secondary-outline" id="ws-seed-sample-btn">
+                Buat 1 rapat contoh
+              </button>
+            </div>
+          </div>
+
+          <!-- Error state -->
+          <div class="card-panel state-message" id="ws-state-error" hidden role="alert">
+            <p class="label-md terracotta-text">GAGAL MEMUAT RAPAT</p>
+            <h2 class="headline-sm">Data rapat belum berhasil diambil dari server.</h2>
+            <p class="body-md soft-ink" id="ws-error-detail">Periksa koneksi server lokal Anda lalu muat ulang.</p>
+            <div class="state-actions">
+              <button type="button" class="btn btn-primary" id="ws-retry-btn">
+                Coba muat ulang
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Meeting Detail -->
+          <article class="card-panel ws-detail-panel" id="ws-detail-panel" hidden>
+            <div class="summary-panel-head">
+              <div>
+                <p class="label-md terracotta-text" id="detail-meta"></p>
+                <h2 class="headline-md summary-heading" id="detail-title"></h2>
+                <p class="body-sm soft-ink ws-detail-submeta" id="detail-submeta"></p>
+              </div>
+              <div class="panel-action-group">
+                <button type="button" class="btn-secondary-outline" id="detail-copy-btn">Salin</button>
+                <button type="button" class="btn-secondary-outline" id="detail-download-btn">Unduh (.md)</button>
+                <button type="button" class="btn-secondary-outline ws-danger-btn" id="detail-delete-btn">Hapus</button>
+              </div>
+            </div>
+
+            <p class="copy-feedback body-sm" id="detail-feedback" role="status" aria-live="polite"></p>
+
+            <div class="ws-detail-mode-bar" role="group" aria-label="Mode baca rapat">
+              <button type="button" class="state-chip is-active" data-detail-mode="summary" aria-pressed="true">Ringkasan</button>
+              <button type="button" class="state-chip" data-detail-mode="transcript" aria-pressed="false">Transkrip Asli</button>
+            </div>
+
+            <div class="summary-columns" id="detail-summary-view">
+              <div class="summary-col">
+                <h3 class="label-md soft-ink">RINGKASAN SINGKAT</h3>
+                <p class="body-md summary-overview" id="detail-overview"></p>
+
+                <h3 class="label-md soft-ink summary-subhead">KEPUTUSAN RAPAT</h3>
+                <ul class="decision-list" id="detail-decisions"></ul>
+              </div>
+
+              <div class="summary-col">
+                <div class="action-head">
+                  <h3 class="label-md soft-ink">DAFTAR TINDAK LANJUT</h3>
+                  <span class="body-sm soft-ink tabular" id="detail-action-progress"></span>
+                </div>
+                <ul class="action-list" id="detail-actions"></ul>
+
+                <form class="add-action-form" id="ws-add-action-form" novalidate>
+                  <label class="label-sm soft-ink" for="ws-new-action-input">TAMBAH TINDAK LANJUT</label>
+                  <div class="input-row input-row-in-card" id="ws-new-action-row">
+                    <input
+                      type="text"
+                      id="ws-new-action-input"
+                      placeholder="Tulis tugas baru lalu tekan Tambah"
+                      autocomplete="off"
+                    >
+                    <button type="submit" class="btn btn-primary">Tambah</button>
+                  </div>
+                  <p class="inline-form-status body-sm" id="ws-new-action-status" role="status" aria-live="polite"></p>
+                </form>
+              </div>
+            </div>
+
+            <div class="transcript-view" id="detail-transcript-view" hidden>
+              <div class="transcript-toolbar">
+                <div class="transcript-search-wrap">
+                  <label class="label-sm soft-ink" for="ws-transcript-search">CARI DI TRANSKRIP</label>
+                  <div class="input-row input-row-in-card">
+                    <input
+                      type="search"
+                      id="ws-transcript-search"
+                      placeholder="Ketik kata kunci pembicaraan"
+                      autocomplete="off"
+                    >
+                  </div>
+                </div>
+                <p class="body-sm soft-ink tabular" id="ws-transcript-count" aria-live="polite"></p>
+              </div>
+              <ol class="transcript-list" id="detail-transcript-list"></ol>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Bot Zoom & Google Meet -->
+    <section class="ws-view" id="view-bots" hidden aria-labelledby="ws-bots-heading">
+      <div class="ws-page-head">
+        <div>
+          <p class="label-md terracotta-text" id="ws-bot-provider-label">INTEGRASI BOT RAPAT</p>
+          <h1 class="headline-md" id="ws-bots-heading">Undang Catatin ke Zoom &amp; Google Meet.</h1>
+        </div>
+        <button type="button" class="btn-secondary-outline" data-view="meetings">
+          Lihat daftar rapat
+        </button>
+      </div>
+
+      <div class="ws-bots-grid">
+        <!-- Dispatch Form -->
+        <div class="card-panel">
+          <div class="ws-bot-mode-box" id="ws-bot-mode-box">
+            <p class="label-sm terracotta-text" id="ws-bot-mode-title">MEMERIKSA INTEGRASI...</p>
+            <p class="body-sm soft-ink" id="ws-bot-mode-desc"></p>
+          </div>
+
+          <form id="ws-bot-join-form" class="ws-new-form" novalidate>
+            <div class="field-group">
+              <label class="label-md soft-ink" for="bot-meeting-url">TAUTAN RAPAT (GOOGLE MEET, ZOOM, ATAU TEAMS)</label>
+              <div class="input-row input-row-in-card" id="bot-url-row">
+                <input
+                  type="url"
+                  id="bot-meeting-url"
+                  placeholder="https://meet.google.com/abc-defg-hij"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="ws-form-row-2">
+              <div class="field-group">
+                <label class="label-md soft-ink" for="bot-meeting-title">JUDUL RAPAT (OPSIONAL)</label>
+                <div class="input-row input-row-in-card">
+                  <input
+                    type="text"
+                    id="bot-meeting-title"
+                    placeholder="Misalnya: Rapat Evaluasi Mingguan"
+                  >
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="label-md soft-ink" for="bot-display-name">NAMA BOT DI RUANG RAPAT</label>
+                <div class="input-row input-row-in-card">
+                  <input
+                    type="text"
+                    id="bot-display-name"
+                    value="Catatin (Pencatat Rapat)"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="ws-form-footer">
+              <p class="inline-form-status body-sm" id="ws-bot-form-status" role="status" aria-live="polite"></p>
+              <button type="submit" class="btn btn-primary" id="ws-bot-submit-btn">
+                Kirim bot ke rapat
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bot Sessions Queue & History -->
+        <div class="card-panel">
+          <div class="ws-bot-list-head">
+            <div>
+              <p class="label-md soft-ink">RIWAYAT &amp; STATUS BOT</p>
+              <h2 class="headline-sm">Sesi bot rapat Anda.</h2>
+            </div>
+            <button type="button" class="btn-secondary-outline" id="ws-refresh-bots-btn">
+              Muat ulang
+            </button>
+          </div>
+
+          <div id="ws-bots-list" class="ws-bots-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Catat Rapat Baru -->
+    <section class="ws-view" id="view-new" hidden aria-labelledby="ws-new-heading">
+      <div class="ws-page-head">
+        <div>
+          <p class="label-md terracotta-text">PENCATATAN RAPAT</p>
+          <h1 class="headline-md" id="ws-new-heading">Catat dan ringkas rapat baru.</h1>
+        </div>
+        <button type="button" class="btn-secondary-outline" data-view="meetings">
+          Kembali ke daftar
+        </button>
+      </div>
+
+      <div class="card-panel ws-form-panel">
+        <form id="ws-new-meeting-form" class="ws-new-form" novalidate>
+          <div class="ws-form-row-2">
+            <div class="field-group">
+              <label class="label-md soft-ink" for="new-meeting-title">JUDUL RAPAT</label>
+              <div class="input-row input-row-in-card" id="new-title-row">
+                <input
+                  type="text"
+                  id="new-meeting-title"
+                  placeholder="Misalnya: Rapat Evaluasi Sprint Mingguan"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="label-md soft-ink" for="new-meeting-platform">PLATFORM RAPAT</label>
+              <div class="select-wrap input-row input-row-in-card">
+                <select id="new-meeting-platform">
+                  <option value="Google Meet">Google Meet</option>
+                  <option value="Zoom">Zoom</option>
+                  <option value="Microsoft Teams">Microsoft Teams</option>
+                  <option value="Rapat Langsung">Rapat Langsung</option>
+                </select>
+                <svg class="icon select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label-md soft-ink" for="new-meeting-url">TAUTAN RAPAT (OPSIONAL)</label>
+            <div class="input-row input-row-in-card">
+              <input
+                type="url"
+                id="new-meeting-url"
+                placeholder="https://meet.google.com/abc-defg-hij"
+              >
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="ws-transcript-header">
+              <label class="label-md soft-ink" for="new-meeting-transcript">
+                TRANSKRIP ATAU CATATAN PERCAKAPAN (SATU BARIS PER UCAPAN)
+              </label>
+              <div class="ws-voice-controls">
+                <button type="button" class="btn-secondary-outline" id="ws-record-btn" aria-pressed="false">
+                  <span class="record-dot" id="ws-record-dot" hidden aria-hidden="true"></span>
+                  <span id="ws-record-label">Rekam suara (mikrofon)</span>
+                </button>
+                <button type="button" class="btn-secondary-outline" id="ws-fill-demo-btn">
+                  Isi contoh percakapan
+                </button>
+              </div>
+            </div>
+            <p class="body-sm soft-ink" id="ws-voice-status" role="status" aria-live="polite"></p>
+            <textarea
+              id="new-meeting-transcript"
+              class="transcript-textarea"
+              rows="8"
+              placeholder="Contoh:&#10;Tim Produk: Kita sepakat menunda perubahan halaman harga ke bulan depan.&#10;Tim Desain: Tolong kirim revisi navigasi seluler sebelum Kamis."
+              required
+            ></textarea>
+          </div>
+
+          <div class="ws-form-footer">
+            <p class="inline-form-status body-sm" id="ws-new-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary" id="ws-create-submit">
+              Simpan &amp; buat ringkasan
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- View 3: Preferensi Ruang Kerja -->
+    <section class="ws-view" id="view-preferences" hidden aria-labelledby="ws-pref-heading">
+      <div class="ws-page-head">
+        <div>
+          <p class="label-md terracotta-text">PENGATURAN AKUN</p>
+          <h1 class="headline-md" id="ws-pref-heading">Preferensi pencatatan rapat.</h1>
+        </div>
+      </div>
+
+      <div class="card-panel ws-form-panel">
+        <form id="ws-pref-form" class="setup-form" novalidate>
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-pref-platform">PLATFORM RAPAT UTAMA</label>
+            <div class="select-wrap input-row input-row-in-card">
+              <select id="ws-pref-platform">
+                <option value="Google Meet">Google Meet</option>
+                <option value="Zoom">Zoom</option>
+                <option value="Microsoft Teams">Microsoft Teams</option>
+                <option value="Campuran (Meet &amp; Zoom)">Campuran (Meet &amp; Zoom)</option>
+              </select>
+              <svg class="icon select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 7.5l5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-pref-distribution">PENERIMA RINGKASAN BAWAAN</label>
+            <div class="select-wrap input-row input-row-in-card">
+              <select id="ws-pref-distribution">
+                <option value="Hanya pengundang">Hanya pengundang</option>
+                <option value="Semua peserta internal">Semua peserta internal</option>
+                <option value="Kirim manual setelah ditinjau">Kirim manual setelah ditinjau</option>
+              </select>
+              <svg class="icon select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 7.5l5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-pref-audio">PENYIMPANAN AUDIO RAPAT</label>
+            <div class="select-wrap input-row input-row-in-card">
+              <select id="ws-pref-audio">
+                <option value="Hapus otomatis setelah ringkasan jadi">Hapus otomatis setelah ringkasan jadi</option>
+                <option value="Simpan 7 hari untuk pemeriksaan">Simpan 7 hari untuk pemeriksaan</option>
+                <option value="Simpan 30 hari di arsip tim">Simpan 30 hari di arsip tim</option>
+              </select>
+              <svg class="icon select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 7.5l5 5 5-5" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="label-md soft-ink" id="ws-stepper-label">PERKIRAAN UKURAN TIM</span>
+            <div class="stepper-row input-row input-row-in-card" role="group" aria-labelledby="ws-stepper-label">
+              <button type="button" class="stepper-btn" id="ws-stepper-dec" aria-label="Kurangi ukuran tim">
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 10h12" />
+                </svg>
+              </button>
+              <span class="stepper-value figure-md tabular" id="ws-stepper-value" aria-live="polite">5</span>
+              <button type="button" class="stepper-btn" id="ws-stepper-inc" aria-label="Tambah ukuran tim">
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 4v12M4 10h12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-form-footer">
+            <p class="inline-form-status body-sm" id="ws-pref-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary">Simpan preferensi</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Security: Change Password Panel -->
+      <div class="card-panel ws-form-panel ws-security-panel">
+        <div class="ws-security-head">
+          <p class="label-md terracotta-text">KEAMANAN AKUN</p>
+          <h2 class="headline-sm">Ubah kata sandi.</h2>
+          <p class="body-sm soft-ink">
+            Mengubah kata sandi akan otomatis mengeluarkan seluruh sesi login aktif di perangkat lain.
+          </p>
+        </div>
+
+        <form id="ws-change-pw-form" class="setup-form" novalidate>
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-current-pw">KATA SANDI SAAT INI</label>
+            <div class="input-row input-row-in-card" id="ws-current-pw-row">
+              <input
+                type="password"
+                id="ws-current-pw"
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi saat ini"
+                required
+              >
+              <button type="button" class="pw-toggle" data-toggle-pw="ws-current-pw" aria-pressed="false">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label-md soft-ink" for="ws-new-pw">KATA SANDI BARU (MIN. 8 KARAKTER)</label>
+            <div class="input-row input-row-in-card" id="ws-new-pw-row">
+              <input
+                type="password"
+                id="ws-new-pw"
+                autocomplete="new-password"
+                minlength="8"
+                placeholder="Minimal 8 karakter"
+                required
+              >
+              <button type="button" class="pw-toggle" data-toggle-pw="ws-new-pw" aria-pressed="false">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-form-footer">
+            <p class="inline-form-status body-sm" id="ws-pw-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary">Perbarui kata sandi</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Delete Meeting Dialog -->
+  <dialog class="legal-dialog" id="dialog-confirm-delete" aria-labelledby="delete-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <p class="label-md terracotta-text">HAPUS PERMANEN</p>
+        <h2 class="headline-sm" id="delete-dialog-title">Hapus rapat ini dari ruang kerja?</h2>
+      </div>
+      <button type="button" class="icon-button" data-close-delete aria-label="Batalkan penghapusan">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body body-md">
+      <p>
+        Ringkasan, transkrip, dan seluruh daftar tindak lanjut pada rapat ini akan dihapus permanen dari database dan tidak dapat dikembalikan.
+      </p>
+      <div class="ws-dialog-actions">
+        <button type="button" class="btn-secondary-outline" data-close-delete>Batal</button>
+        <button type="button" class="btn btn-primary" id="confirm-delete-btn">Ya, hapus permanen</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

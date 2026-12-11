@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Catatin Workspace App Styles (Wayfarer Paper & Ink)
+   ========================================================================== */
+
+.workspace-body {
+  min-height: 100svh;
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+/* Header on paper with hairline below */
+.ws-header {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px var(--gutter);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ws-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ws-brand {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--on-surface);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ws-env-badge {
+  white-space: nowrap;
+}
+
+.ws-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-nav[hidden],
+.ws-header-right[hidden],
+.ws-auth-section[hidden],
+.ws-view[hidden],
+.ws-detail-panel[hidden] {
+  display: none;
+}
+
+.ws-nav-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+
+.ws-nav-btn:hover {
+  background-color: rgba(27, 24, 20, 0.06);
+  color: var(--on-surface);
+}
+
+.ws-nav-btn.is-current {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.ws-header-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-user-email {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-mobile-menu-btn {
+  display: none;
+}
+
+.ws-mobile-menu {
+  top: calc(100% + 8px);
+}
+
+.ws-mobile-link {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--on-secondary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.ws-mobile-link:hover {
+  background-color: rgba(27, 24, 20, 0.06);
+}
+
+.ws-mobile-logout {
+  color: var(--tertiary);
+}
+
+/* Main Workspace Container */
+.ws-main {
+  padding: clamp(28px, 4vw, 48px) var(--gutter) 72px;
+}
+
+/* Auth Gate */
+.ws-auth-section {
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(24px, 6vw, 72px);
+}
+
+.ws-auth-card {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.ws-auth-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-auth-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.ws-security-panel {
+  margin-top: 28px;
+}
+
+.ws-security-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Bot Zoom & Meet View */
+.ws-bots-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(20px, 3vw, 32px);
+  align-items: start;
+}
+
+.ws-bot-mode-box {
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-bot-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ws-bot-list-head .headline-sm {
+  margin-top: 6px;
+}
+
+.ws-bots-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-bot-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-bot-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.ws-bot-status-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tertiary);
+}
+
+.ws-bot-status-tag.is-done {
+  color: var(--on-surface);
+}
+
+.ws-bot-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 1020px) {
+  .ws-bots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Page Head */
+.ws-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 28px;
+}
+
+.ws-page-head .headline-md {
+  margin-top: 6px;
+}
+
+/* Meetings Master-Detail Layout */
+.ws-meetings-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.ws-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-search-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-meeting-items {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hairline);
+}
+
+.ws-meeting-btn {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--on-surface);
+  padding: 16px 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background-color 200ms var(--ease);
+}
+
+.ws-meeting-btn:hover {
+  background-color: rgba(27, 24, 20, 0.04);
+}
+
+.ws-meeting-btn.is-selected {
+  background-color: var(--surface-card);
+  border-radius: var(--radius-lg);
+  border-bottom-color: transparent;
+  box-shadow: inset 3px 0 0 var(--tertiary);
+}
+
+.ws-meeting-btn-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.ws-meeting-btn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.ws-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ws-detail-submeta {
+  margin-top: 8px;
+}
+
+.ws-detail-submeta a {
+  color: var(--tertiary);
+  text-underline-offset: 4px;
+}
+
+.ws-detail-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ws-danger-btn {
+  color: var(--tertiary);
+  border-color: rgba(164, 70, 31, 0.45);
+}
+
+.ws-danger-btn:hover {
+  background-color: var(--tertiary);
+  border-color: var(--tertiary);
+  color: var(--on-tertiary);
+}
+
+.ws-action-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ws-action-row .action-label {
+  flex: 1 1 auto;
+}
+
+.ws-action-delete {
+  width: 44px;
+  height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+
+.ws-action-delete:hover {
+  background-color: rgba(164, 70, 31, 0.12);
+  color: var(--tertiary);
+}
+
+/* New Meeting & Preferences Forms */
+.ws-form-panel {
+  max-width: 820px;
+}
+
+.ws-new-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ws-form-row-2 {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 18px;
+}
+
+.ws-transcript-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Single non-pulsing dot shown ONLY while actively recording */
+.record-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--tertiary);
+  display: inline-block;
+}
+
+.record-dot[hidden] {
+  display: none;
+}
+
+.ws-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.ws-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Responsive Workspace Breakpoints */
+@media (max-width: 960px) {
+  .ws-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ws-nav,
+  .ws-user-email,
+  .ws-logout-btn {
+    display: none;
+  }
+
+  .ws-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .ws-meetings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 719px) {
+  .ws-env-badge {
+    display: none;
+  }
+}
